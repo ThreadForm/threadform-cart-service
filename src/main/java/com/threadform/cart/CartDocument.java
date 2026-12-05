@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -11,10 +13,16 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public record CartDocument(
 		@Id String guestId,
 		List<CartItem> items,
-		Instant updatedAt) {
+		Instant updatedAt,
+		@JsonIgnore List<String> mergedGuestIds) {
+
+	public CartDocument(String guestId, List<CartItem> items, Instant updatedAt) {
+		this(guestId, items, updatedAt, List.of());
+	}
 
 	public CartDocument {
 		items = List.copyOf(items);
+		mergedGuestIds = mergedGuestIds == null ? List.of() : List.copyOf(mergedGuestIds);
 	}
 
 	public record CartItem(
